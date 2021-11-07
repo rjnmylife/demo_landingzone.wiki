@@ -101,7 +101,7 @@ rover login
 az login --tenant "tenant-id"
 az account set --subscription "subscription-id"
 ```
-To proceed, follow the [Deployment steps](./contoso/deployment_commands.md) listed here.
+To proceed, follow the [Deployment steps](https://github.com/rjnmylife/demo_landingzone/wiki/Deployment-Commands) listed here.
 
 
 
