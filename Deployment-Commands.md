@@ -1,0 +1,107 @@
+# Deployment steps
+
+## Clone the CAF Landing zones modules
+```bash
+# Update the latest branch or desired branch
+lz_branch="2108.0"
+
+git clone --branch ${lz_branch} https://github.com/Azure/caf-terraform-landingzones.git /tf/caf/landingzones
+
+# Or refresh an existing clone to get latest CAF updates
+cd /tf/caf/landingzones
+git fetch origin
+git checkout ${lz_branch}
+git pull
+git status
+
+cd /tf/caf
+git pull
+```
+
+## Set the CAF environment of the launchpad
+
+```bash
+caf_env="contoso-sandpit"
+```
+## Set the subscription IDs for Terraform state hosting and target deployments:
+
+```bash
+TF_VAR_tfstate_subscription_id=""
+target_subscription=""
+```
+
+## Level 0
+
+### Launchpad
+Set-up the launchpads for level0 to level4
+
+```bash
+
+
+rover \
+  -lz /tf/caf/landingzones/caf_launchpad \
+  -tfstate_subscription_id ${TF_VAR_tfstate_subscription_id} \
+  -target_subscription ${target_subscription} \
+  -var-folder /tf/caf/contoso/level0/launchpad \
+    -launchpad \
+    -env ${caf_env} \
+    -level level0 \
+    -a plan
+
+```
+
+## Level 1
+
+
+### Foundation - Shared Services
+
+```bash
+
+rover \
+  -lz /tf/caf/landingzones/caf_solution \
+  -tfstate_subscription_id ${TF_VAR_tfstate_subscription_id} \
+  -target_subscription ${target_subscription} \
+  -var-folder /tf/caf/contoso/level1/shared_services \
+  -tfstate caf_foundations_sharedservices.tfstate \
+  -env ${caf_env} \
+  -level level1 \
+  -a plan
+
+```
+
+### Enterprise Scale
+
+```bash
+
+
+rover \
+  -lz /tf/caf/landingzones/caf_solution/add-ons/caf_eslz \
+  -tfstate_subscription_id ${TF_VAR_tfstate_subscription_id} \
+  -target_subscription ${target_subscription} \
+  -var-folder /tf/caf/contoso/level1/eslz_v1 \
+  -tfstate caf_foundations_enterprise_scale.tfstate \
+  -env ${caf_env} \
+  -level level1 \
+  -parallelism 50 \
+  -a plan
+
+```
+
+## Level2
+
+### Networking Layer creation
+
+```bash
+
+#vWAN infrastructure creation with 2 vHUBs
+rover \
+  -lz /tf/caf/landingzones/caf_solution \
+  -tfstate_subscription_id ${TF_VAR_tfstate_subscription_id} \
+  -target_subscription ${target_subscription} \
+  -var-folder /tf/caf/gcc/level2/networking/vwan \
+  -tfstate caf_networking_vwan.tfstate \
+  -env ${environment} \
+  -level level2 \
+  -a [plan|apply|destroy]
+
+
